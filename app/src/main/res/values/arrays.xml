@@ -7,6 +7,8 @@
         <item>Amber</item>
         <item>Rose</item>
         <item>Teal</item>
+        <item>Grey</item>
+        <item>Black &amp; White</item>
     </string-array>
 
     <string-array name="theme_color_values">
@@ -16,5 +18,7 @@
         <item>amber</item>
         <item>rose</item>
         <item>teal</item>
+        <item>grey</item>
+        <item>monochrome</item>
     </string-array>
 </resources>

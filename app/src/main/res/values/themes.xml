@@ -95,6 +95,30 @@
         <item name="colorSecondary">@color/teal_light</item>
     </style>
 
+    <style name="Theme.light.grey" parent="Theme.light">
+        <item name="colorPrimary">@color/grey_primary</item>
+        <item name="colorSecondary">@color/grey_light</item>
+    </style>
+    <style name="Theme.dark.grey" parent="Theme.dark">
+        <item name="colorPrimary">@color/grey_primary</item>
+        <item name="colorSecondary">@color/grey_light</item>
+    </style>
+
+    <style name="Theme.light.monochrome" parent="Theme.light">
+        <item name="colorPrimary">@color/mono_dark</item>
+        <item name="colorOnPrimary">@color/text_color_white</item>
+        <item name="colorSecondary">@color/grey_primary</item>
+        <item name="backgroundColor">@color/text_color_white</item>
+        <item name="cardBackgroundColor">@color/background</item>
+    </style>
+    <style name="Theme.dark.monochrome" parent="Theme.dark">
+        <item name="colorPrimary">@color/mono_light</item>
+        <item name="colorOnPrimary">@color/mono_dark</item>
+        <item name="colorSecondary">@color/grey_light</item>
+        <item name="backgroundColor">@android:color/black</item>
+        <item name="cardBackgroundColor">@color/mono_dark</item>
+    </style>
+
     <style name="Theme.Simplenotlistener.AppWidgetContainerParent" parent="@android:style/Theme.DeviceDefault">
         <!-- Radius of the outer bound of widgets to make the rounded corners -->
         <item name="appWidgetRadius">16dp</item>

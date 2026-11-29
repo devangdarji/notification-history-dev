@@ -33,4 +33,8 @@
     <color name="rose_light">#FDA4AF</color>
     <color name="teal_primary">#0D9488</color>
     <color name="teal_light">#5EEAD4</color>
+    <color name="grey_primary">#4B5563</color>
+    <color name="grey_light">#9CA3AF</color>
+    <color name="mono_dark">#111827</color>
+    <color name="mono_light">#E5E7EB</color>
 </resources>

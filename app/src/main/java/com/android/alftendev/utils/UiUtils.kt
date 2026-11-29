@@ -62,6 +62,8 @@ object UiUtils {
             "amber" -> if (isDark) R.style.Theme_dark_amber else R.style.Theme_light_amber
             "rose" -> if (isDark) R.style.Theme_dark_rose else R.style.Theme_light_rose
             "teal" -> if (isDark) R.style.Theme_dark_teal else R.style.Theme_light_teal
+            "grey" -> if (isDark) R.style.Theme_dark_grey else R.style.Theme_light_grey
+            "monochrome" -> if (isDark) R.style.Theme_dark_monochrome else R.style.Theme_light_monochrome
             else -> if (isDark) R.style.Theme_dark else R.style.Theme_light
         }
     }
