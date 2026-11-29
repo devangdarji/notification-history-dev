@@ -43,6 +43,7 @@ jobs:
           fi
           echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
           echo "VERSION_NUMBER=${TAG#v}" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
 
       - name: Decode Keystore (if configured)
         run: |

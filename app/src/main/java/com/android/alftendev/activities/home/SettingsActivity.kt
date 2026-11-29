@@ -796,7 +796,7 @@ class SettingsActivity : AppCompatActivity() {
                                 result.onSuccess { count ->
                                     Toast.makeText(
                                         requireContext(),
-                                        getString(R.string.import_success, count.toString()),
+                                        getString(R.string.import_settings_success, count.toString()),
                                         Toast.LENGTH_LONG
                                     ).show()
                                     setTheme(myActivity)
@@ -804,7 +804,7 @@ class SettingsActivity : AppCompatActivity() {
                                 }.onFailure {
                                     Toast.makeText(
                                         requireContext(),
-                                        getString(R.string.import_failed),
+                                        getString(R.string.import_settings_failed),
                                         Toast.LENGTH_LONG
                                     ).show()
                                 }

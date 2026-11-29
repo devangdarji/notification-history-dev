@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:8878416491191500552",
-      "lastPropertyId": "14:3386074787156141491",
+      "lastPropertyId": "18:7294183650291847104",
       "name": "Notifications",
       "properties": [
         {
@@ -27,7 +27,9 @@
         {
           "id": "6:959997022637505227",
           "name": "time",
-          "type": 10
+          "indexId": "6:5928374619283746105",
+          "type": 10,
+          "flags": 8
         },
         {
           "id": "7:6236953046485469984",
@@ -66,6 +68,26 @@
           "type": 11,
           "flags": 520,
           "relationTarget": "PackageName"
+        },
+        {
+          "id": "15:4819273645192837461",
+          "name": "imagePath",
+          "type": 9
+        },
+        {
+          "id": "16:6192837465192837462",
+          "name": "subText",
+          "type": 9
+        },
+        {
+          "id": "17:7192837465192837463",
+          "name": "category",
+          "type": 9
+        },
+        {
+          "id": "18:7294183650291847104",
+          "name": "channelId",
+          "type": 9
         }
       ],
       "relations": []
@@ -113,7 +135,7 @@
     }
   ],
   "lastEntityId": "2:8902696152457388726",
-  "lastIndexId": "5:1481003158506231486",
+  "lastIndexId": "6:5928374619283746105",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
