@@ -641,7 +641,7 @@ class SettingsActivity : AppCompatActivity() {
                 github.onPreferenceClickListener = Preference.OnPreferenceClickListener {
                     Utils.openLink(
                         requireContext(),
-                        "https://github.com/Alfio010/notification-listener-android"
+                        "https://github.com/devangdarji/notification-history-dev"
                     )
                     true
                 }

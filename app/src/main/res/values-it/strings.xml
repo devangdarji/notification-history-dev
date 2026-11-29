@@ -29,8 +29,8 @@
     <string name="open_app">Apri app</string>
     <string name="open_blacklist">Visualizza blacklist</string>
     <string name="theme">Tema</string>
-    <string name="info">Info</string>info_specific_graph
-    <string name="info_specific_graph">Info BETA</string>
+    <string name="info">Info</string>
+    <string name="info_specific_graph">Info</string>
     <string name="null_value">\"Nessun testo acquisito\"</string>
     <string name="appName">Nome:</string>
     <string name="text">Testo:</string>
@@ -41,7 +41,7 @@
     <string name="infoText">Testo aggiuntivo:</string>
     <string name="peopleList">Lista persone:</string>
     <string name="isDeleted">Cancellato:</string>
-    <string name="graph">Grafico BETA</string>
+    <string name="graph">Grafico</string>
     <string name="authErr">Errore autenticazione</string>
     <string name="authFail">Autenticazione fallita</string>
     <string name="authSuccess">Autenticazione riuscita</string>
@@ -146,4 +146,23 @@
     <string name="clear_all">Cancella tutto</string>
     <string name="refresh">Aggiorna</string>
     <string name="notification_image">Immagine notifica</string>
+    <string name="all_apps">Tutte le app</string>
+    <string name="n_apps_selected">%1$s app</string>
+    <string name="filter_by_app">Filtra per app</string>
+    <string name="apply">Applica</string>
+    <string name="any_time">Qualsiasi data</string>
+    <string name="today">Oggi</string>
+    <string name="last_24_hours">Ultime 24 ore</string>
+    <string name="last_7_days">Ultimi 7 giorni</string>
+    <string name="last_30_days">Ultimi 30 giorni</string>
+    <string name="custom_date_range">Intervallo personalizzato</string>
+    <string name="filter_by_date">Filtra per data e ora</string>
+    <string name="clear_filters">Reimposta</string>
+    <string name="no_notifications_found">Nessuna notifica trovata</string>
+    <string name="copy_text">Copia</string>
+    <string name="share_text">Condividi</string>
+    <string name="copied_to_clipboard">Copiato negli appunti</string>
+    <string name="sub_text">Sottotesto:</string>
+    <string name="noti_category">Categoria:</string>
+    <string name="noti_channel">ID canale:</string>
 </resources>

@@ -182,6 +182,11 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             }
 
             val imagePath = NotificationImageUtils.extractAndSaveNotificationImage(this, safeSbn)
+            val subText = notificationExtras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.takeIf { it.isNotBlank() }
+            val category = safeSbn.notification.category?.takeIf { it.isNotBlank() }
+            val channelId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                safeSbn.notification.channelId?.takeIf { it.isNotBlank() }
+            } else null
 
             val notification = createNotification(
                 safeSbn.packageName,
@@ -193,7 +198,10 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                 notificationData.infoText,
                 notificationData.peopleList,
                 notificationData.titleBig,
-                imagePath
+                imagePath,
+                subText,
+                category,
+                channelId
             )
 
             if (notification != null) {
@@ -248,7 +256,10 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                             notificationData.conversationTitle,
                             notificationData.infoText,
                             notificationData.peopleList,
-                            notificationData.titleBig
+                            notificationData.titleBig,
+                            notificationExtras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.takeIf { s -> s.isNotBlank() },
+                            it.notification.category?.takeIf { c -> c.isNotBlank() },
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) it.notification.channelId?.takeIf { ch -> ch.isNotBlank() } else null
                         )
                     }
 

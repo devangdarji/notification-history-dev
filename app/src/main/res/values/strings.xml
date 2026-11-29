@@ -47,7 +47,7 @@
     <string name="notifications" translatable="false">Notifications</string>
     <string name="theme">Theme</string>
     <string name="info">About</string>
-    <string name="info_specific_graph">About BETA</string>
+    <string name="info_specific_graph">About</string>
     <string name="chat_title" translatable="false">Chat apps</string>
     <string name="chat_summary">Applications marked as chat will be shown in the \"Chat\" section of the app</string>
     <string name="notification_summary">You will get a notification if this app notices that a notification received on your device has been cleared. False positives may be detected by mistake.</string>
@@ -65,7 +65,7 @@
     <string name="infoText">Info text:</string>
     <string name="peopleList">People list:</string>
     <string name="isDeleted">Deleted:</string>
-    <string name="graph">Graph BETA</string>
+    <string name="graph">Graph</string>
 
     <string name="authErr">Authentication error</string>
     <string name="authFail">Authentication failed</string>
@@ -181,4 +181,23 @@
     <string name="clear_all">Clear all</string>
     <string name="refresh">Refresh</string>
     <string name="notification_image">Notification image</string>
+    <string name="all_apps">All Apps</string>
+    <string name="n_apps_selected">%1$s Apps</string>
+    <string name="filter_by_app">Filter by app</string>
+    <string name="apply">Apply</string>
+    <string name="any_time">Any Time</string>
+    <string name="today">Today</string>
+    <string name="last_24_hours">Last 24 Hours</string>
+    <string name="last_7_days">Last 7 Days</string>
+    <string name="last_30_days">Last 30 Days</string>
+    <string name="custom_date_range">Custom Date Range</string>
+    <string name="filter_by_date">Filter by date &amp; time</string>
+    <string name="clear_filters">Reset</string>
+    <string name="no_notifications_found">No notifications found</string>
+    <string name="copy_text">Copy</string>
+    <string name="share_text">Share</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="sub_text">Sub-text:</string>
+    <string name="noti_category">Category:</string>
+    <string name="noti_channel">Channel ID:</string>
 </resources>

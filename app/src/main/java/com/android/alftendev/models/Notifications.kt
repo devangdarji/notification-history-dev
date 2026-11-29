@@ -19,7 +19,10 @@ data class Notifications(
     var peopleList: String? = null,
     var titleBig: String? = null,
     var isDeleted: Boolean = false,
-    var imagePath: String? = null
+    var imagePath: String? = null,
+    var subText: String? = null,
+    var category: String? = null,
+    var channelId: String? = null
 ) : IJsonSerializable {
     lateinit var packageName: ToOne<PackageName>
 
@@ -44,6 +47,9 @@ data class Notifications(
         json.put("titleBig", titleBig)
         json.put("isDeleted", isDeleted)
         json.put("imagePath", imagePath)
+        json.put("subText", subText)
+        json.put("category", category)
+        json.put("channelId", channelId)
         json.put("packageName", packageName.target.pkg)
 
         return json

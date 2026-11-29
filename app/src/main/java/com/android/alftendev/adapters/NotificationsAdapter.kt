@@ -1,6 +1,8 @@
 package com.android.alftendev.adapters
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Drawable
@@ -11,6 +13,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.android.alftendev.R
 import com.android.alftendev.jetpackactivities.ChatUIActivity
@@ -221,6 +224,56 @@ class NotificationsAdapter(
             customAlertDialogView.findViewById<LinearLayout>(R.id.llPeopleList)
                 .visibility = View.GONE
         }
+
+        if (!notificationItem.subText.isNullOrBlank()) {
+            customAlertDialogView.findViewById<TextView>(R.id.tvDialogSubText)
+                .text = notificationItem.subText
+        } else {
+            customAlertDialogView.findViewById<LinearLayout>(R.id.llSubText)
+                .visibility = View.GONE
+        }
+
+        if (!notificationItem.category.isNullOrBlank()) {
+            customAlertDialogView.findViewById<TextView>(R.id.tvDialogCategory)
+                .text = notificationItem.category
+        } else {
+            customAlertDialogView.findViewById<LinearLayout>(R.id.llCategory)
+                .visibility = View.GONE
+        }
+
+        if (!notificationItem.channelId.isNullOrBlank()) {
+            customAlertDialogView.findViewById<TextView>(R.id.tvDialogChannelId)
+                .text = notificationItem.channelId
+        } else {
+            customAlertDialogView.findViewById<LinearLayout>(R.id.llChannelId)
+                .visibility = View.GONE
+        }
+
+        val sharePayload = buildString {
+            append(notificationItem.title)
+            val body = notificationItem.bigText?.takeIf { it.isNotBlank() } ?: notificationItem.text
+            if (body.isNotBlank()) {
+                append("\n")
+                append(body)
+            }
+        }
+
+        customAlertDialogView.findViewById<Button>(R.id.bNotiAdapterCopy)
+            .setOnClickListener {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("notification", sharePayload))
+                Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
+            }
+
+        customAlertDialogView.findViewById<Button>(R.id.bNotiAdapterShare)
+            .setOnClickListener {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, notificationItem.title)
+                    putExtra(Intent.EXTRA_TEXT, sharePayload)
+                }
+                context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_text)))
+            }
 
         customAlertDialogView.findViewById<TextView>(R.id.tvDialogIsDeleted)
             .text = if (notificationItem.isDeleted) {

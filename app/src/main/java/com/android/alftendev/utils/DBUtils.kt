@@ -238,7 +238,10 @@ object DBUtils {
         infoText: String,
         peopleList: String,
         titleBig: String,
-        imagePath: String? = null
+        imagePath: String? = null,
+        subText: String? = null,
+        category: String? = null,
+        channelId: String? = null
     ): Notifications? {
         val packageName = getPackageName(pkgName) ?: return null
 
@@ -252,7 +255,10 @@ object DBUtils {
             infoText,
             peopleList,
             titleBig,
-            imagePath = imagePath
+            imagePath = imagePath,
+            subText = subText,
+            category = category,
+            channelId = channelId
         )
 
         notifications.packageName.target = packageName
@@ -303,7 +309,10 @@ object DBUtils {
         conversationTitle: String,
         infoText: String,
         peopleList: String,
-        titleBig: String
+        titleBig: String,
+        subText: String? = null,
+        category: String? = null,
+        channelId: String? = null
     ): Notifications? {
         val packageName = getPackageName(pkgName) ?: return null
 
@@ -317,7 +326,10 @@ object DBUtils {
             infoText,
             peopleList,
             titleBig,
-            true
+            true,
+            subText = subText,
+            category = category,
+            channelId = channelId
         )
 
         notification.packageName.target = packageName
