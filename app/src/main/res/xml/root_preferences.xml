@@ -177,6 +177,14 @@
             android:key="isAutoTheme"
             android:title="@string/change_theme" />
 
+        <ListPreference
+            android:defaultValue="blue"
+            android:entries="@array/theme_color_names"
+            android:entryValues="@array/theme_color_values"
+            android:key="themeColor"
+            android:title="@string/theme_color_title"
+            app:useSimpleSummaryProvider="true" />
+
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/info">

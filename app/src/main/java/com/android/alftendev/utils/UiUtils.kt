@@ -49,18 +49,21 @@ object UiUtils {
     }
 
     fun themeValueToTheme(context: Context, value: Int): Int {
-        when (value) {
-            1 -> return if (isDarkThemeOn(context)) {
-                R.style.Theme_dark
-            } else {
-                R.style.Theme_light
-            }
-
-            2 -> return R.style.Theme_dark
-            3 -> return R.style.Theme_light
+        val isDark = when (value) {
+            1 -> isDarkThemeOn(context)
+            2 -> true
+            3 -> false
+            else -> false
         }
 
-        return R.style.Theme_light
+        return when (MySharedPref.getThemeColor()) {
+            "emerald" -> if (isDark) R.style.Theme_dark_emerald else R.style.Theme_light_emerald
+            "purple" -> if (isDark) R.style.Theme_dark_purple else R.style.Theme_light_purple
+            "amber" -> if (isDark) R.style.Theme_dark_amber else R.style.Theme_light_amber
+            "rose" -> if (isDark) R.style.Theme_dark_rose else R.style.Theme_light_rose
+            "teal" -> if (isDark) R.style.Theme_dark_teal else R.style.Theme_light_teal
+            else -> if (isDark) R.style.Theme_dark else R.style.Theme_light
+        }
     }
 
     fun setTheme(context: Context) {

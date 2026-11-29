@@ -51,6 +51,50 @@
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
     </style>
 
+    <!-- Color Accent Variants (Light) -->
+    <style name="Theme.light.emerald" parent="Theme.light">
+        <item name="colorPrimary">@color/emerald_primary</item>
+        <item name="colorSecondary">@color/emerald_light</item>
+    </style>
+    <style name="Theme.light.purple" parent="Theme.light">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorSecondary">@color/purple_light</item>
+    </style>
+    <style name="Theme.light.amber" parent="Theme.light">
+        <item name="colorPrimary">@color/amber_primary</item>
+        <item name="colorSecondary">@color/amber_light</item>
+    </style>
+    <style name="Theme.light.rose" parent="Theme.light">
+        <item name="colorPrimary">@color/rose_primary</item>
+        <item name="colorSecondary">@color/rose_light</item>
+    </style>
+    <style name="Theme.light.teal" parent="Theme.light">
+        <item name="colorPrimary">@color/teal_primary</item>
+        <item name="colorSecondary">@color/teal_light</item>
+    </style>
+
+    <!-- Color Accent Variants (Dark) -->
+    <style name="Theme.dark.emerald" parent="Theme.dark">
+        <item name="colorPrimary">@color/emerald_primary</item>
+        <item name="colorSecondary">@color/emerald_light</item>
+    </style>
+    <style name="Theme.dark.purple" parent="Theme.dark">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorSecondary">@color/purple_light</item>
+    </style>
+    <style name="Theme.dark.amber" parent="Theme.dark">
+        <item name="colorPrimary">@color/amber_primary</item>
+        <item name="colorSecondary">@color/amber_light</item>
+    </style>
+    <style name="Theme.dark.rose" parent="Theme.dark">
+        <item name="colorPrimary">@color/rose_primary</item>
+        <item name="colorSecondary">@color/rose_light</item>
+    </style>
+    <style name="Theme.dark.teal" parent="Theme.dark">
+        <item name="colorPrimary">@color/teal_primary</item>
+        <item name="colorSecondary">@color/teal_light</item>
+    </style>
+
     <style name="Theme.Simplenotlistener.AppWidgetContainerParent" parent="@android:style/Theme.DeviceDefault">
         <!-- Radius of the outer bound of widgets to make the rounded corners -->
         <item name="appWidgetRadius">16dp</item>

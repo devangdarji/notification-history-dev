@@ -411,6 +411,23 @@ class SettingsActivity : AppCompatActivity() {
                     }
             }
 
+            val themeColorPref = findPreference<ListPreference>(MySharedPref.THEME_COLOR)
+            if (themeColorPref != null) {
+                themeColorPref.value = MySharedPref.getThemeColor()
+                themeColorPref.onPreferenceChangeListener =
+                    Preference.OnPreferenceChangeListener { _, newValue ->
+                        val sharedPref =
+                            requireContext().getSharedPreferences(sharedPrefName, MODE_PRIVATE)
+                        sharedPref.edit(commit = true) {
+                            putString(MySharedPref.THEME_COLOR, newValue.toString())
+                        }
+                        setTheme(myActivity)
+                        myActivity.recreate()
+                        UiUtils.showToast(getString(R.string.theme_changed), myActivity)
+                        true
+                    }
+            }
+
             val openBlacklist = findPreference<Preference>("open_blacklist")
 
             if (openBlacklist != null) {

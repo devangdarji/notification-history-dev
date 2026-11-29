@@ -9,27 +9,37 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
 import com.android.alftendev.R
-import com.android.alftendev.activities.MainActivity
 import com.android.alftendev.services.NotificationListenerServiceImpl
-import com.android.alftendev.utils.Utils
 
 class ActiveNotiWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_ITEM_CLICK = "com.android.alftendev.widget.ACTION_ACTIVE_ITEM_CLICK"
-        const val ACTION_DISMISS_NOTIFICATION = "com.android.alftendev.widget.ACTION_DISMISS_NOTIFICATION"
         const val ACTION_CLEAR_ALL = "com.android.alftendev.widget.ACTION_CLEAR_ALL_ACTIVE"
         const val ACTION_REFRESH = "com.android.alftendev.widget.ACTION_REFRESH_ACTIVE"
         const val EXTRA_NOTIFICATION_KEY = "extra_notification_key"
-        const val EXTRA_PACKAGE_NAME = "extra_package_name"
-        const val EXTRA_ACTION_TYPE = "extra_action_type"
+
+        private const val DOUBLE_TAP_PREFS = "ActiveWidgetClickPrefs"
+        private const val KEY_LAST_CLICK_KEY = "last_click_key"
+        private const val KEY_LAST_CLICK_TIME = "last_click_time"
+        private const val DOUBLE_TAP_WINDOW_MS = 700L
 
         fun refreshAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val componentName = ComponentName(context, ActiveNotiWidgetProvider::class.java)
             val ids = manager.getAppWidgetIds(componentName)
             if (ids.isNotEmpty()) {
+                val hasItems = NotificationListenerServiceImpl.getActiveNotificationsSnapshot().isNotEmpty()
+                for (id in ids) {
+                    val views = RemoteViews(context.packageName, R.layout.active_widget_layout)
+                    views.setViewVisibility(
+                        R.id.activeWidgetHeader,
+                        if (hasItems) View.VISIBLE else View.GONE
+                    )
+                    manager.partiallyUpdateAppWidget(id, views)
+                }
                 manager.notifyAppWidgetViewDataChanged(ids, R.id.active_widget_list)
             }
         }
@@ -40,6 +50,11 @@ class ActiveNotiWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val views = RemoteViews(context.packageName, R.layout.active_widget_layout)
+            val hasItems = NotificationListenerServiceImpl.getActiveNotificationsSnapshot().isNotEmpty()
+            views.setViewVisibility(
+                R.id.activeWidgetHeader,
+                if (hasItems) View.VISIBLE else View.GONE
+            )
 
             val serviceIntent = Intent(context, ActiveNotiWidgetService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
@@ -48,7 +63,7 @@ class ActiveNotiWidgetProvider : AppWidgetProvider() {
             views.setRemoteAdapter(R.id.active_widget_list, serviceIntent)
             views.setEmptyView(R.id.active_widget_list, R.id.active_widget_empty)
 
-            // Template PendingIntent for list item clicks & dismiss button clicks
+            // Template PendingIntent for double-tap-to-dismiss on list items
             val itemTemplateIntent = Intent(context, ActiveNotiWidgetProvider::class.java).apply {
                 action = ACTION_ITEM_CLICK
             }
@@ -93,22 +108,22 @@ class ActiveNotiWidgetProvider : AppWidgetProvider() {
         super.onReceive(context, intent)
         when (intent.action) {
             ACTION_ITEM_CLICK -> {
-                val subAction = intent.getStringExtra(EXTRA_ACTION_TYPE)
-                if (subAction == ACTION_DISMISS_NOTIFICATION) {
-                    val key = intent.getStringExtra(EXTRA_NOTIFICATION_KEY)
-                    if (!key.isNullOrBlank()) {
+                val key = intent.getStringExtra(EXTRA_NOTIFICATION_KEY)
+                if (!key.isNullOrBlank()) {
+                    val prefs = context.getSharedPreferences(DOUBLE_TAP_PREFS, Context.MODE_PRIVATE)
+                    val lastKey = prefs.getString(KEY_LAST_CLICK_KEY, null)
+                    val lastTime = prefs.getLong(KEY_LAST_CLICK_TIME, 0L)
+                    val now = System.currentTimeMillis()
+
+                    if (key == lastKey && (now - lastTime) <= DOUBLE_TAP_WINDOW_MS) {
+                        prefs.edit().remove(KEY_LAST_CLICK_KEY).remove(KEY_LAST_CLICK_TIME).apply()
                         NotificationListenerServiceImpl.dismissActiveNotification(key)
                         refreshAllWidgets(context)
-                    }
-                } else {
-                    val pkg = intent.getStringExtra(EXTRA_PACKAGE_NAME)
-                    if (!pkg.isNullOrBlank()) {
-                        Utils.openApp(pkg, context)
                     } else {
-                        val launchIntent = Intent(context, MainActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        }
-                        context.startActivity(launchIntent)
+                        prefs.edit()
+                            .putString(KEY_LAST_CLICK_KEY, key)
+                            .putLong(KEY_LAST_CLICK_TIME, now)
+                            .apply()
                     }
                 }
             }

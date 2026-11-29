@@ -200,4 +200,5 @@
     <string name="sub_text">Sub-text:</string>
     <string name="noti_category">Category:</string>
     <string name="noti_channel">Channel ID:</string>
+    <string name="theme_color_title">Accent color</string>
 </resources>

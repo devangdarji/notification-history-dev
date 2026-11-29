@@ -64,13 +64,15 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                     ?.mapNotNull { sbn ->
                         val extras = sbn.notification?.extras ?: return@mapNotNull null
                         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+                        val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
                         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-                        if (title.isEmpty() && text.isEmpty()) return@mapNotNull null
+                        val fullText = bigText.ifBlank { text }
+                        if (title.isEmpty() && fullText.isEmpty()) return@mapNotNull null
                         ActiveNotificationItem(
                             key = sbn.key,
                             packageName = sbn.packageName,
                             title = title,
-                            text = text,
+                            text = fullText,
                             postTime = sbn.postTime
                         )
                     }

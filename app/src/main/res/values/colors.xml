@@ -22,4 +22,15 @@
 
     <color name="text_color_black">#111827</color>
     <color name="text_color_white">#F3F4F6</color>
+
+    <color name="emerald_primary">#059669</color>
+    <color name="emerald_light">#6EE7B7</color>
+    <color name="purple_primary">#7C3AED</color>
+    <color name="purple_light">#C4B5FD</color>
+    <color name="amber_primary">#D97706</color>
+    <color name="amber_light">#FCD34D</color>
+    <color name="rose_primary">#E11D48</color>
+    <color name="rose_light">#FDA4AF</color>
+    <color name="teal_primary">#0D9488</color>
+    <color name="teal_light">#5EEAD4</color>
 </resources>

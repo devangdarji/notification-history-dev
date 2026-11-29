@@ -165,4 +165,5 @@
     <string name="sub_text">Sottotesto:</string>
     <string name="noti_category">Categoria:</string>
     <string name="noti_channel">ID canale:</string>
+    <string name="theme_color_title">Colore tema</string>
 </resources>

@@ -2,8 +2,6 @@
 
 A privacy-first, offline Android notification history manager built with Kotlin, ObjectBox, Material 3, and Jetpack Compose.
 
-**Repository:** [https://github.com/devangdarji/notification-history-dev](https://github.com/devangdarji/notification-history-dev)
-
 ---
 
 ## Features

@@ -18,6 +18,7 @@ object MySharedPref {
     const val DELETE_NOTI_OLDER_THAN_DAYS = "deleteNotiOlderThanDays"
     const val FLOOD_PROTECTION_ENABLED = "isFloodProtectionEnabled"
     const val FLOOD_MAX_PER_WINDOW = "floodMaxPerWindow"
+    const val THEME_COLOR = "themeColor"
 
     fun getAutoBlacklistOn(): Boolean {
         return MyApplication.sharedPref.getBoolean(AUTO_BLACKLIST_ENABLED_STRING, true)
@@ -65,5 +66,9 @@ object MySharedPref {
 
     fun getFloodMaxPerWindow(): Int {
         return MyApplication.sharedPref.getString(FLOOD_MAX_PER_WINDOW, "8")?.toIntOrNull() ?: 8
+    }
+
+    fun getThemeColor(): String {
+        return MyApplication.sharedPref.getString(THEME_COLOR, "blue") ?: "blue"
     }
 }

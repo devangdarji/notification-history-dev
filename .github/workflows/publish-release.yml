@@ -1,7 +1,12 @@
-name: Android Signed Release
+name: Publish Release APK
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        type: string
   push:
     tags:
       - "v*"
@@ -10,11 +15,11 @@ permissions:
   contents: write
 
 jobs:
-  build-sign-release:
+  build-and-release:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout del codice
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Setup JDK 17
@@ -26,17 +31,29 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Dai permessi di esecuzione a Gradlew
+      - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Estrai numero versione
-        run: echo "VERSION_NUMBER=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
-
-      - name: Decodifica Keystore
+      - name: Resolve release tag and version
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/release-key.jks
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "VERSION_NUMBER=${TAG#v}" >> "$GITHUB_ENV"
 
-      - name: Build Signed Release APK
+      - name: Decode Keystore (if configured)
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/release-key.jks
+            echo "HAS_KEYSTORE=true" >> "$GITHUB_ENV"
+          else
+            echo "HAS_KEYSTORE=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build Release APK
         run: ./gradlew assembleRelease
         env:
           SIGNING_STORE_FILE: release-key.jks
@@ -44,17 +61,28 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
-      - name: Rinomina APK
-        run: |
-          mv app/build/outputs/apk/release/app-release.apk notification-log-${{ env.VERSION_NUMBER }}.apk
+      - name: Build Debug APK (fallback if unsigned)
+        if: env.HAS_KEYSTORE != 'true'
+        run: ./gradlew assembleDebug
 
-      - name: Pubblica Release su GitHub
-        uses: softprops/action-gh-release@v1
+      - name: Prepare Release APK
+        run: |
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk "notification-log-${{ env.VERSION_NUMBER }}.apk"
+          elif [ -f app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            cp app/build/outputs/apk/release/app-release-unsigned.apk "notification-log-${{ env.VERSION_NUMBER }}-unsigned.apk"
+          fi
+          if [ -f app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp app/build/outputs/apk/debug/app-debug.apk "notification-log-${{ env.VERSION_NUMBER }}-debug.apk"
+          fi
+
+      - name: Publish Release on GitHub
+        uses: softprops/action-gh-release@v2
         with:
-          name: ${{ env.VERSION_NUMBER }}
-          tag_name: ${{ github.ref_name }}
-          body: "Release ${{ env.VERSION_NUMBER }}"
+          name: ${{ env.RELEASE_TAG }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          body: "Release ${{ env.RELEASE_TAG }}"
           files: |
-            notification-log-${{ env.VERSION_NUMBER }}.apk
+            notification-log-*.apk
           draft: false
           prerelease: false

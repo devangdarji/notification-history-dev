@@ -46,16 +46,10 @@ class ActiveNotiWidgetAdapter(private val context: Context) :
         views.setTextViewText(R.id.noti_date, dateFormatter(Date(item.postTime)))
         views.setImageViewIcon(R.id.item_image, parsed.icon)
 
-        val dismissFillIn = Intent().apply {
-            putExtra(ActiveNotiWidgetProvider.EXTRA_ACTION_TYPE, ActiveNotiWidgetProvider.ACTION_DISMISS_NOTIFICATION)
+        val doubleTapFillIn = Intent().apply {
             putExtra(ActiveNotiWidgetProvider.EXTRA_NOTIFICATION_KEY, item.key)
         }
-        views.setOnClickFillInIntent(R.id.btn_dismiss_noti, dismissFillIn)
-
-        val openFillIn = Intent().apply {
-            putExtra(ActiveNotiWidgetProvider.EXTRA_PACKAGE_NAME, item.packageName)
-        }
-        views.setOnClickFillInIntent(R.id.active_widget_item_root, openFillIn)
+        views.setOnClickFillInIntent(R.id.active_widget_item_root, doubleTapFillIn)
 
         return views
     }
