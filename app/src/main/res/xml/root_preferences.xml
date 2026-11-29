@@ -196,12 +196,6 @@
         </Preference>
 
         <Preference
-            app:key="rate_app"
-            app:title="@string/rating">
-
-        </Preference>
-
-        <Preference
             app:key="github"
             app:title="@string/github">
 
@@ -216,24 +210,6 @@
         <Preference
             app:key="licenses"
             app:title="@string/open_source_licenses">
-
-        </Preference>
-
-        <Preference
-            app:key="iconLicenses"
-            app:title="@string/icon_licenses">
-
-        </Preference>
-
-        <Preference
-            app:key="licenseMPAndroidChart"
-            app:title="@string/MPAndroidChart_license">
-
-        </Preference>
-
-        <Preference
-            app:key="privacyPolicy"
-            app:title="@string/privacy_policy">
 
         </Preference>
 

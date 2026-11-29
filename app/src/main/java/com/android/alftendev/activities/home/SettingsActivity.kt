@@ -138,12 +138,6 @@ class SettingsActivity : AppCompatActivity() {
 
                             isNotificationServiceEnabled.isChecked = false
                         }
-                        builder.setNeutralButton(getString(R.string.privacy_policy)) { _, _ ->
-                            Utils.openLink(
-                                requireContext(),
-                                "https://alfio010.github.io/"
-                            )
-                        }
                         builder.setOnCancelListener { it.dismiss() }
                         builder.create()
                         builder.show()
@@ -640,18 +634,6 @@ class SettingsActivity : AppCompatActivity() {
                     "${notificationCount.title} ${DBUtils.countNotifications()}"
             }
 
-            val rateApp = findPreference<Preference>("rate_app")
-
-            if (rateApp != null) {
-                rateApp.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                    Utils.openPlayStore(
-                        requireContext(),
-                        BuildConfig.APPLICATION_ID
-                    )
-                    true
-                }
-            }
-
             val github = findPreference<Preference>("github")
 
             if (github != null) {
@@ -689,55 +671,6 @@ class SettingsActivity : AppCompatActivity() {
                             WebViewActivity()::class.java
                         ).setAction(Intent.ACTION_MAIN)
                             .putExtra("filePath", "file:///android_asset/open_source_licenses.html")
-                    )
-                    true
-                }
-            }
-
-            val iconLicenses = findPreference<Preference>("iconLicenses")
-
-            if (iconLicenses != null) {
-                iconLicenses.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                    startActivity(
-                        Intent(
-                            this.requireContext(),
-                            WebViewActivity()::class.java
-                        ).setAction(Intent.ACTION_MAIN)
-                            .putExtra(
-                                "filePath",
-                                "file:///android_asset/material_icon_license.html"
-                            )
-                    )
-                    true
-                }
-            }
-
-            val licenseMPAndroidChart = findPreference<Preference>("licenseMPAndroidChart")
-
-            if (licenseMPAndroidChart != null) {
-                licenseMPAndroidChart.onPreferenceClickListener =
-                    Preference.OnPreferenceClickListener {
-                        startActivity(
-                            Intent(
-                                this.requireContext(),
-                                WebViewActivity()::class.java
-                            ).setAction(Intent.ACTION_MAIN)
-                                .putExtra(
-                                    "filePath",
-                                    "file:///android_asset/apache_license.html"
-                                )
-                        )
-                        true
-                    }
-            }
-
-            val privacyPolicy = findPreference<Preference>("privacyPolicy")
-
-            if (privacyPolicy != null) {
-                privacyPolicy.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                    Utils.openLink(
-                        requireContext(),
-                        "https://alfio010.github.io/"
                     )
                     true
                 }

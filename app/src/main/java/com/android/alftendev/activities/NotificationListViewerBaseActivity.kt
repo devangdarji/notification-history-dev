@@ -398,12 +398,6 @@ abstract class NotificationListViewerBaseActivity : AppCompatActivity(),
                         askNotificationServicePermission(this)
                     }
                     builder.setNegativeButton(getString(R.string.no)) { _, _ -> }
-                    builder.setNeutralButton(getString(R.string.privacy_policy)) { _, _ ->
-                        Utils.openLink(
-                            this,
-                            "https://alfio010.github.io/"
-                        )
-                    }
                     builder.setOnCancelListener { it.dismiss() }
                     builder.create()
                     builder.show()
