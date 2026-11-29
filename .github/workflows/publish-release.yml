@@ -49,6 +49,12 @@ jobs:
           if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
             echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/release-key.jks
             echo "HAS_KEYSTORE=true" >> "$GITHUB_ENV"
+            DETECTED_ALIAS=$(keytool -list -keystore app/release-key.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" 2>/dev/null | grep -E "PrivateKeyEntry|KeyEntry" | head -n1 | cut -d',' -f1 | tr -d '[:space:]')
+            if [ -n "$DETECTED_ALIAS" ]; then
+              echo "RESOLVED_KEY_ALIAS=$DETECTED_ALIAS" >> "$GITHUB_ENV"
+            else
+              echo "RESOLVED_KEY_ALIAS=${{ secrets.KEY_ALIAS }}" >> "$GITHUB_ENV"
+            fi
           else
             echo "HAS_KEYSTORE=false" >> "$GITHUB_ENV"
           fi
@@ -58,7 +64,7 @@ jobs:
         env:
           SIGNING_STORE_FILE: release-key.jks
           SIGNING_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_ALIAS: ${{ env.RESOLVED_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       - name: Build Debug APK (fallback if unsigned)
