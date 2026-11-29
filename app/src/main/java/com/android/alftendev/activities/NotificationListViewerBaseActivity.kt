@@ -3,6 +3,8 @@ package com.android.alftendev.activities
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.MenuItem
@@ -76,6 +78,8 @@ abstract class NotificationListViewerBaseActivity : AppCompatActivity(),
     private var availableAppsList: List<Triple<String, String, Int>> = emptyList()
     private var filterStartTimeMs: Long? = null
     private var filterEndTimeMs: Long? = null
+    private val searchHandler = Handler(Looper.getMainLooper())
+    private var pendingSearchRunnable: Runnable? = null
 
     abstract fun getNotifications(): List<Notifications>
     abstract fun getNotificationsBySearch(filter: String): List<Notifications>
@@ -415,11 +419,16 @@ abstract class NotificationListViewerBaseActivity : AppCompatActivity(),
                 Unit
 
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
-                MyApplication.executor.execute {
-                    val query = s.toString()
-                    val base = if (query.isBlank()) getNotifications() else getNotificationsBySearch(query)
-                    refreshList(base, rebuildChips = false)
+                val query = s.toString()
+                pendingSearchRunnable?.let { searchHandler.removeCallbacks(it) }
+                val runnable = Runnable {
+                    MyApplication.executor.execute {
+                        val base = if (query.isBlank()) getNotifications() else getNotificationsBySearch(query)
+                        refreshList(base, rebuildChips = false)
+                    }
                 }
+                pendingSearchRunnable = runnable
+                searchHandler.postDelayed(runnable, 250L)
             }
         })
 

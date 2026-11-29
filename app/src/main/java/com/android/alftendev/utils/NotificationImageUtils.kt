@@ -23,9 +23,20 @@ object NotificationImageUtils {
     private const val IMAGES_DIR = "notification_images"
     private const val MAX_IMAGE_DIM_PX = 1080
     private const val JPEG_QUALITY = 82
+    private const val MAX_MEMORY_CACHE_BYTES = 8 * 1024 * 1024 // 8 MB
     private val LOGGER = CustomLog("noti-image-utils")
 
-    private val memoryCache = object : LruCache<String, Bitmap>(24) {}
+    private val memoryCache = object : LruCache<String, Bitmap>(MAX_MEMORY_CACHE_BYTES) {
+        override fun sizeOf(key: String, value: Bitmap): Int {
+            return value.allocationByteCount.coerceAtLeast(1)
+        }
+    }
+
+    fun getCachedBitmap(path: String?, reqWidth: Int = 720): Bitmap? {
+        if (path.isNullOrBlank()) return null
+        val cached = memoryCache["$path#$reqWidth"] ?: return null
+        return if (!cached.isRecycled) cached else null
+    }
 
     fun extractAndSaveNotificationImage(context: Context, sbn: StatusBarNotification): String? {
         return try {

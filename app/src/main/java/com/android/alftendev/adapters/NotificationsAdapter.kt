@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import com.android.alftendev.MyApplication
 import com.android.alftendev.R
 import com.android.alftendev.jetpackactivities.ChatUIActivity
 import com.android.alftendev.models.Notifications
@@ -76,13 +77,31 @@ class NotificationsAdapter(
 
         viewHolder.ivIcon.setImageIcon(parsedNoti.icon)
 
-        val previewBitmap = NotificationImageUtils.loadBitmapFromPath(notification.imagePath, 640)
-        if (previewBitmap != null) {
-            viewHolder.ivNotificationImage.visibility = View.VISIBLE
-            viewHolder.ivNotificationImage.setImageBitmap(previewBitmap)
-        } else {
+        val imgPath = notification.imagePath
+        viewHolder.ivNotificationImage.tag = imgPath
+        if (imgPath.isNullOrBlank()) {
             viewHolder.ivNotificationImage.visibility = View.GONE
             viewHolder.ivNotificationImage.setImageDrawable(null)
+        } else {
+            val cached = NotificationImageUtils.getCachedBitmap(imgPath, 640)
+            if (cached != null) {
+                viewHolder.ivNotificationImage.visibility = View.VISIBLE
+                viewHolder.ivNotificationImage.setImageBitmap(cached)
+            } else {
+                viewHolder.ivNotificationImage.visibility = View.GONE
+                viewHolder.ivNotificationImage.setImageDrawable(null)
+                MyApplication.executor.execute {
+                    val decoded = NotificationImageUtils.loadBitmapFromPath(imgPath, 640)
+                    if (decoded != null) {
+                        viewHolder.ivNotificationImage.post {
+                            if (viewHolder.ivNotificationImage.tag == imgPath) {
+                                viewHolder.ivNotificationImage.visibility = View.VISIBLE
+                                viewHolder.ivNotificationImage.setImageBitmap(decoded)
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         viewHolder.cbSelect.visibility = if (isSelectionMode) View.VISIBLE else View.GONE

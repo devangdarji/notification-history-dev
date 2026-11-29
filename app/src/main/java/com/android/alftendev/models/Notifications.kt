@@ -2,6 +2,7 @@ package com.android.alftendev.models
 
 import io.objectbox.annotation.Entity
 import io.objectbox.annotation.Id
+import io.objectbox.annotation.Index
 import io.objectbox.relation.ToOne
 import org.json.JSONObject
 import java.util.Date
@@ -11,6 +12,7 @@ data class Notifications(
     @Id
     var entityId: Long = 0,
     var title: String = String(),
+    @Index
     var time: Date = Date(),
     var text: String = String(),
     var bigText: String? = null,

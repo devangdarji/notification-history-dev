@@ -9,6 +9,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.RemoteViews
 import com.android.alftendev.R
@@ -25,22 +27,39 @@ class ActiveNotiWidgetProvider : AppWidgetProvider() {
         private const val KEY_LAST_CLICK_KEY = "last_click_key"
         private const val KEY_LAST_CLICK_TIME = "last_click_time"
         private const val DOUBLE_TAP_WINDOW_MS = 700L
+        private const val REFRESH_DEBOUNCE_MS = 400L
+
+        private val mainHandler = Handler(Looper.getMainLooper())
+        private var pendingRefreshRunnable: Runnable? = null
 
         fun refreshAllWidgets(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val componentName = ComponentName(context, ActiveNotiWidgetProvider::class.java)
-            val ids = manager.getAppWidgetIds(componentName)
-            if (ids.isNotEmpty()) {
-                val hasItems = NotificationListenerServiceImpl.getActiveNotificationsSnapshot().isNotEmpty()
-                for (id in ids) {
-                    val views = RemoteViews(context.packageName, R.layout.active_widget_layout)
-                    views.setViewVisibility(
-                        R.id.activeWidgetHeader,
-                        if (hasItems) View.VISIBLE else View.GONE
-                    )
-                    manager.partiallyUpdateAppWidget(id, views)
+            val appCtx = context.applicationContext
+            val manager = AppWidgetManager.getInstance(appCtx)
+            val componentName = ComponentName(appCtx, ActiveNotiWidgetProvider::class.java)
+            if (manager.getAppWidgetIds(componentName).isEmpty()) {
+                return
+            }
+
+            mainHandler.post {
+                pendingRefreshRunnable?.let { mainHandler.removeCallbacks(it) }
+                val runnable = Runnable {
+                    val ids = manager.getAppWidgetIds(componentName)
+                    if (ids.isNotEmpty()) {
+                        val hasItems =
+                            NotificationListenerServiceImpl.getActiveNotificationsSnapshot().isNotEmpty()
+                        for (id in ids) {
+                            val views = RemoteViews(appCtx.packageName, R.layout.active_widget_layout)
+                            views.setViewVisibility(
+                                R.id.activeWidgetHeader,
+                                if (hasItems) View.VISIBLE else View.GONE
+                            )
+                            manager.partiallyUpdateAppWidget(id, views)
+                        }
+                        manager.notifyAppWidgetViewDataChanged(ids, R.id.active_widget_list)
+                    }
                 }
-                manager.notifyAppWidgetViewDataChanged(ids, R.id.active_widget_list)
+                pendingRefreshRunnable = runnable
+                mainHandler.postDelayed(runnable, REFRESH_DEBOUNCE_MS)
             }
         }
 

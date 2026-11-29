@@ -41,7 +41,7 @@ class MyApplication : Application() {
         application = MyApplication()
 
         pm = applicationContext.packageManager
-        executor = Executors.newCachedThreadPool()
+        executor = Executors.newFixedThreadPool(3)
 
         database = DatabaseFactory.createDatabase(this)
         notifications = database.boxFor(Notifications::class.java)
