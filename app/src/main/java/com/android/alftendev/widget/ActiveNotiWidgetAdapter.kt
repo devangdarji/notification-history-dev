@@ -38,7 +38,8 @@ class ActiveNotiWidgetAdapter(private val context: Context) :
             title = item.title,
             text = item.text,
             packageName = item.packageName,
-            context = context
+            context = context,
+            truncateText = false
         )
 
         views.setTextViewText(R.id.item_text, parsed.title)

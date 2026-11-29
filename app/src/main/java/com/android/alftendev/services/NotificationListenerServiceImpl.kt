@@ -62,13 +62,26 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             val service = serviceRef?.get() ?: return emptyList()
             return try {
                 service.activeNotifications
-                    ?.filter { it.packageName != service.packageName }
+                    ?.filter {
+                        it.packageName != service.packageName &&
+                            (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0
+                    }
                     ?.mapNotNull { sbn ->
                         val extras = sbn.notification?.extras ?: return@mapNotNull null
-                        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+                        val title = extras.getCharSequence(Notification.EXTRA_TITLE_BIG)?.toString()
+                            ?.takeIf { it.isNotBlank() }
+                            ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
                         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
+                        val textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+                            ?.mapNotNull { it?.toString()?.takeIf { line -> line.isNotBlank() } }
+                            ?.joinToString("\n")
+                            .orEmpty()
                         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-                        val fullText = bigText.ifBlank { text }
+                        val fullText = when {
+                            bigText.isNotBlank() -> bigText
+                            textLines.isNotBlank() -> textLines
+                            else -> text
+                        }
                         if (title.isEmpty() && fullText.isEmpty()) return@mapNotNull null
                         ActiveNotificationItem(
                             key = sbn.key,
@@ -285,6 +298,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
 
     private fun shouldIgnoreNotification(sbn: StatusBarNotification?): Boolean {
         if (sbn == null) return true
+        if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return true
         if (!MySharedPref.getIsRecordNotificationsEnabled()) return true
         if (isAutoBlacklistedNotification(sbn)) return true
         if (shouldDropByPackage(sbn.packageName)) return true

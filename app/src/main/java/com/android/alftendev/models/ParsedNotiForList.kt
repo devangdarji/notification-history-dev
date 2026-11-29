@@ -18,7 +18,8 @@ fun getParsedNoti(
     title: String,
     text: String,
     packageName: String,
-    context: Context
+    context: Context,
+    truncateText: Boolean = true
 ): ParsedNotiForList {
     val parsedTitle = if (title.trim() != "null") {
         title
@@ -26,7 +27,7 @@ fun getParsedNoti(
         context.getString(R.string.null_value)
     }
 
-    val parsedText = if (text.length > MAX_LENGTH) {
+    val parsedText = if (truncateText && text.length > MAX_LENGTH) {
         text.subSequence(0, MAX_LENGTH).toString() + "..."
     } else if (text.trim() == "null") {
         context.getString(R.string.null_value)
