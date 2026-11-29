@@ -1,10 +1,16 @@
 package com.android.alftendev.activities.home
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.util.Log
 import android.view.MenuItem
+import android.widget.EditText
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +27,7 @@ import com.android.alftendev.R
 import com.android.alftendev.activities.adaptersactivity.BlackWhiteListActivity
 import com.android.alftendev.activities.adaptersactivity.IsChatActivity
 import com.android.alftendev.activities.otheractivity.ImportActivity
+import com.android.alftendev.utils.AppEventLog
 import com.android.alftendev.utils.AuthUtils.askAuth
 import com.android.alftendev.utils.AuthUtils.isBiometricAuthAvailable
 import com.android.alftendev.utils.CleanupDbWorker.Companion.cancelCleanupDbWorker
@@ -30,6 +37,8 @@ import com.android.alftendev.utils.DBUtils
 import com.android.alftendev.utils.DBUtils.addAllInstalledPackageNames
 import com.android.alftendev.utils.DialogUtils.askPasswordForZipDialog
 import com.android.alftendev.utils.MySharedPref
+import com.android.alftendev.utils.SettingsImportExportUtils
+import com.android.alftendev.utils.StorageLimitUtils
 import com.android.alftendev.utils.MySharedPref.AUTH_ENABLED_STRING
 import com.android.alftendev.utils.MySharedPref.AUTO_BLACKLIST_ENABLED_STRING
 import com.android.alftendev.utils.MySharedPref.BLOCK_SCREENSHOT
@@ -679,6 +688,174 @@ class SettingsActivity : AppCompatActivity() {
             val version = findPreference<Preference>("version")
             if (version != null) {
                 version.title = "${version.title} ${BuildConfig.VERSION_NAME}"
+            }
+
+            val storageStatusPref = findPreference<Preference>("storage_usage_status")
+            fun refreshStorageStatus() {
+                MyApplication.executor.execute {
+                    val used = StorageLimitUtils.formatStorageMb(
+                        StorageLimitUtils.getUsedStorageBytes(requireContext())
+                    )
+                    activity?.runOnUiThread {
+                        storageStatusPref?.title = getString(R.string.storage_used_x, used)
+                    }
+                }
+            }
+            refreshStorageStatus()
+
+            val maxStoragePref = findPreference<EditTextPreference>(MySharedPref.MAX_STORAGE_LIMIT_MB)
+            if (maxStoragePref != null) {
+                maxStoragePref.text = MySharedPref.getMaxStorageLimitMb().toString()
+                maxStoragePref.onPreferenceChangeListener =
+                    Preference.OnPreferenceChangeListener { _, newValue ->
+                        val parsed = newValue.toString().toIntOrNull()
+                        if (parsed == null || parsed < 0) {
+                            Toast.makeText(
+                                requireContext(),
+                                getString(R.string.inserisci_un_numero_valido_maggiore_di_0),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            return@OnPreferenceChangeListener false
+                        }
+                        val sharedPref =
+                            requireContext().getSharedPreferences(sharedPrefName, MODE_PRIVATE)
+                        sharedPref.edit(commit = true) {
+                            putString(MySharedPref.MAX_STORAGE_LIMIT_MB, parsed.toString())
+                        }
+                        if (parsed > 0) {
+                            MyApplication.executor.execute {
+                                StorageLimitUtils.enforceStorageLimit(requireContext())
+                                refreshStorageStatus()
+                            }
+                        }
+                        true
+                    }
+            }
+
+            val exportSettingsPref = findPreference<Preference>("export_settings")
+            exportSettingsPref?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                MyApplication.executor.execute {
+                    val json = SettingsImportExportUtils.exportSettingsToJson(requireContext())
+                    activity?.runOnUiThread {
+                        val clipboard =
+                            requireContext().getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("notification_log_settings", json))
+                        Toast.makeText(
+                            requireContext(),
+                            getString(R.string.copied_to_clipboard),
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        val tv = TextView(requireContext()).apply {
+                            text = json
+                            setPadding(40, 24, 40, 24)
+                            setTextIsSelectable(true)
+                            textSize = 12f
+                        }
+                        val scroll = ScrollView(requireContext()).apply { addView(tv) }
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(getString(R.string.export_settings_title))
+                            .setView(scroll)
+                            .setPositiveButton(getString(R.string.copy_text)) { _, _ ->
+                                clipboard.setPrimaryClip(
+                                    ClipData.newPlainText("notification_log_settings", json)
+                                )
+                                Toast.makeText(
+                                    requireContext(),
+                                    getString(R.string.copied_to_clipboard),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            .setNegativeButton(getString(R.string.back), null)
+                            .show()
+                    }
+                }
+                true
+            }
+
+            val importSettingsPref = findPreference<Preference>("import_settings")
+            importSettingsPref?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                val input = EditText(requireContext()).apply {
+                    hint = getString(R.string.import_settings_hint)
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    minLines = 6
+                    maxLines = 12
+                }
+                val dialog = MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(getString(R.string.import_settings_title))
+                    .setView(input)
+                    .setNeutralButton(getString(R.string.paste), null)
+                    .setPositiveButton(getString(R.string.apply)) { _, _ ->
+                        val raw = input.text?.toString().orEmpty()
+                        MyApplication.executor.execute {
+                            val result = SettingsImportExportUtils.importSettingsFromJson(
+                                requireContext(),
+                                raw
+                            )
+                            activity?.runOnUiThread {
+                                result.onSuccess { count ->
+                                    Toast.makeText(
+                                        requireContext(),
+                                        getString(R.string.import_success, count.toString()),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                    setTheme(myActivity)
+                                    myActivity.recreate()
+                                }.onFailure {
+                                    Toast.makeText(
+                                        requireContext(),
+                                        getString(R.string.import_failed),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
+                        }
+                    }
+                    .setNegativeButton(getString(R.string.cancel), null)
+                    .create()
+
+                dialog.setOnShowListener {
+                    dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
+                        val clipboard =
+                            requireContext().getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                        val clipText = clipboard.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
+                        input.setText(clipText)
+                    }
+                }
+                dialog.show()
+                true
+            }
+
+            val viewLogsPref = findPreference<Preference>("view_app_logs")
+            viewLogsPref?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                val logs = AppEventLog.readLogs(requireContext())
+                    .ifBlank { getString(R.string.no_logs_yet) }
+                val tv = TextView(requireContext()).apply {
+                    text = logs
+                    setPadding(40, 24, 40, 24)
+                    setTextIsSelectable(true)
+                    textSize = 12f
+                }
+                val scroll = ScrollView(requireContext()).apply { addView(tv) }
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(getString(R.string.view_app_logs_title))
+                    .setView(scroll)
+                    .setPositiveButton(getString(R.string.copy_text)) { _, _ ->
+                        val clipboard =
+                            requireContext().getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("app_logs", logs))
+                        Toast.makeText(
+                            requireContext(),
+                            getString(R.string.copied_to_clipboard),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    .setNeutralButton(getString(R.string.clear)) { _, _ ->
+                        AppEventLog.clearLogs(requireContext())
+                    }
+                    .setNegativeButton(getString(R.string.back), null)
+                    .show()
+                true
             }
         }
     }

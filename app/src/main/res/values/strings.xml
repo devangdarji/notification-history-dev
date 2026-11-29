@@ -201,4 +201,19 @@
     <string name="noti_category">Category:</string>
     <string name="noti_channel">Channel ID:</string>
     <string name="theme_color_title">Accent color</string>
+    <string name="max_storage_limit_title">Max storage limit (MB)</string>
+    <string name="max_storage_limit_summary">0 = unlimited. Oldest notifications are deleted when storage exceeds this limit.</string>
+    <string name="storage_used_x">Current storage used: %1$s</string>
+    <string name="export_settings_title">Export settings</string>
+    <string name="export_settings_summary">Copy your preferences and app rules as text to clipboard</string>
+    <string name="import_settings_title">Import settings</string>
+    <string name="import_settings_summary">Paste previously exported settings text to restore preferences</string>
+    <string name="import_settings_hint">Paste exported JSON settings here…</string>
+    <string name="paste">Paste</string>
+    <string name="import_success">Settings imported (%1$s items). Restarting settings…</string>
+    <string name="import_failed">Invalid settings format</string>
+    <string name="view_app_logs_title">Diagnostic &amp; Error Log</string>
+    <string name="view_app_logs_summary">Check missed bursts (flood protection), service status, and errors</string>
+    <string name="no_logs_yet">No events or errors logged yet.</string>
+    <string name="clear">Clear</string>
 </resources>

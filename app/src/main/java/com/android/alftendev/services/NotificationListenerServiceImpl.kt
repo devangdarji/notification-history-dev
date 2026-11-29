@@ -10,6 +10,7 @@ import com.android.alftendev.MyApplication
 import com.android.alftendev.services.utils.NotiUtils.isAutoBlacklistedNotification
 import com.android.alftendev.services.utils.NotiUtils.shouldDropByDefaultBlacklist
 import com.android.alftendev.services.utils.NotiUtils.shouldDropByPackage
+import com.android.alftendev.utils.AppEventLog
 import com.android.alftendev.utils.CustomLog
 import com.android.alftendev.utils.DBUtils.createNotification
 import com.android.alftendev.utils.DBUtils.createNotificationDeleted
@@ -20,6 +21,7 @@ import com.android.alftendev.utils.MySharedPref
 import com.android.alftendev.utils.NotificationFloodGuard
 import com.android.alftendev.utils.NotificationImageUtils
 import com.android.alftendev.utils.NotificationsUtils.sendNotification
+import com.android.alftendev.utils.StorageLimitUtils
 import com.android.alftendev.utils.computables.PackageSettingsCache.packageNameExists
 import com.android.alftendev.widget.ActiveNotiWidgetProvider
 import java.lang.ref.WeakReference
@@ -112,12 +114,14 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         serviceRef = WeakReference(this)
+        AppEventLog.log(this, "SERVICE", "Notification listener connected")
         ActiveNotiWidgetProvider.refreshAllWidgets(this)
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         serviceRef = null
+        AppEventLog.log(this, "SERVICE", "Notification listener disconnected")
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -130,7 +134,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
 
         val safeSbn = sbn!!
 
-        if (!NotificationFloodGuard.shouldAllow(safeSbn.packageName)) {
+        if (!NotificationFloodGuard.shouldAllow(safeSbn.packageName, context = this)) {
             return
         }
 
@@ -210,6 +214,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                 LOGGER.log("SAVED NOTIFICATION: $notification")
 
                 MyApplication.notifications.put(notification)
+                StorageLimitUtils.enforceIfNeededThrottled(this)
             }
 
             recentNotificationsCache.put(

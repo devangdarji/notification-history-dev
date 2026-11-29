@@ -1,5 +1,6 @@
 package com.android.alftendev.utils
 
+import android.content.Context
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -19,7 +20,8 @@ object NotificationFloodGuard {
         packageName: String,
         nowMs: Long = System.currentTimeMillis(),
         enabled: Boolean = MySharedPref.isFloodProtectionEnabled(),
-        maxPerWindow: Int = MySharedPref.getFloodMaxPerWindow()
+        maxPerWindow: Int = MySharedPref.getFloodMaxPerWindow(),
+        context: Context? = null
     ): Boolean {
         if (!enabled) {
             return true
@@ -45,6 +47,9 @@ object NotificationFloodGuard {
                 cooldownUntilByPackage[packageName] = nowMs + COOLDOWN_MS
                 queue.clear()
                 LOGGER.log("Flood protection triggered for $packageName (>$limit in ${WINDOW_MS / 1000}s); cooling down ${COOLDOWN_MS / 1000}s")
+                context?.let {
+                    AppEventLog.log(it, "FLOOD", "Ignored burst from $packageName (>$limit in ${WINDOW_MS / 1000}s)")
+                }
                 return false
             }
 

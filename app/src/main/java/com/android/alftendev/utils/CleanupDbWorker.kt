@@ -96,6 +96,8 @@ class CleanupDbWorker(context: Context, workerParams: WorkerParameters) :
                 deleteNotificationsOlderThan(Date(cutoffTime))
             }
 
+            StorageLimitUtils.enforceStorageLimit(applicationContext)
+
             Result.success()
         } catch (e: Exception) {
             LOGGER.log("error while deleting noti: $e")

@@ -19,6 +19,7 @@ object MySharedPref {
     const val FLOOD_PROTECTION_ENABLED = "isFloodProtectionEnabled"
     const val FLOOD_MAX_PER_WINDOW = "floodMaxPerWindow"
     const val THEME_COLOR = "themeColor"
+    const val MAX_STORAGE_LIMIT_MB = "maxStorageLimitMb"
 
     fun getAutoBlacklistOn(): Boolean {
         return MyApplication.sharedPref.getBoolean(AUTO_BLACKLIST_ENABLED_STRING, true)
@@ -70,5 +71,9 @@ object MySharedPref {
 
     fun getThemeColor(): String {
         return MyApplication.sharedPref.getString(THEME_COLOR, "blue") ?: "blue"
+    }
+
+    fun getMaxStorageLimitMb(): Int {
+        return MyApplication.sharedPref.getString(MAX_STORAGE_LIMIT_MB, "0")?.toIntOrNull() ?: 0
     }
 }
