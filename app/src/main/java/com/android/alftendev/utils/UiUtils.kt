@@ -15,7 +15,7 @@ object UiUtils {
         activity.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
         activity.supportActionBar?.setDisplayShowHomeEnabled(true)
         if (isIconAllowed) {
-            activity.supportActionBar?.setIcon(R.mipmap.ic_launcher_foreground)
+            activity.supportActionBar?.setIcon(R.drawable.ic_launcher_foreground)
         }
     }
 
