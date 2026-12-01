@@ -94,6 +94,8 @@ object SettingsImportExportUtils {
                 PackageSettingsCache.initCache()
             }
 
+            NotificationRuleManager.reloadFromPrefs()
+
             Result.success(importedCount)
         } catch (e: Exception) {
             AppEventLog.log(context, "ERROR", "Settings import failed: ${e.message}")

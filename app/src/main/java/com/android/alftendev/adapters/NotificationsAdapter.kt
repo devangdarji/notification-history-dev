@@ -22,6 +22,7 @@ import com.android.alftendev.models.Notifications
 import com.android.alftendev.models.getParsedNoti
 import com.android.alftendev.utils.DBUtils
 import com.android.alftendev.utils.DateUtils.dateFormatter
+import com.android.alftendev.utils.FilterRuleDialogHelper
 import com.android.alftendev.utils.NotificationImageUtils
 import com.android.alftendev.utils.Utils
 import com.android.alftendev.utils.computables.AppIcon
@@ -292,6 +293,11 @@ class NotificationsAdapter(
                     putExtra(Intent.EXTRA_TEXT, sharePayload)
                 }
                 context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_text)))
+            }
+
+        customAlertDialogView.findViewById<Button>(R.id.bNotiAdapterFilterRule)
+            .setOnClickListener {
+                FilterRuleDialogHelper.showCreateFromNotificationDialog(context, notificationItem)
             }
 
         customAlertDialogView.findViewById<TextView>(R.id.tvDialogIsDeleted)

@@ -88,6 +88,11 @@
         </Preference>
 
         <Preference
+            app:key="open_filter_rules"
+            app:summary="@string/filter_rules_summary"
+            app:title="@string/filter_rules_title" />
+
+        <Preference
             app:key="reset_blacklist"
             app:title="@string/reset_blacklist">
 

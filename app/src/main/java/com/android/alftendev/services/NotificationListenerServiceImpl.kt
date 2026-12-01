@@ -20,11 +20,13 @@ import com.android.alftendev.utils.DBUtils.searchOneNot
 import com.android.alftendev.utils.MySharedPref
 import com.android.alftendev.utils.NotificationFloodGuard
 import com.android.alftendev.utils.NotificationImageUtils
+import com.android.alftendev.utils.NotificationRuleManager
 import com.android.alftendev.utils.NotificationsUtils.sendNotification
 import com.android.alftendev.utils.StorageLimitUtils
 import com.android.alftendev.utils.computables.PackageSettingsCache.packageNameExists
 import com.android.alftendev.widget.ActiveNotiWidgetProvider
 import java.lang.ref.WeakReference
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 data class ActiveNotificationItem(
@@ -58,13 +60,16 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         @Volatile
         private var serviceRef: WeakReference<NotificationListenerServiceImpl>? = null
 
+        private val suppressedWidgetKeys = ConcurrentHashMap.newKeySet<String>()
+
         fun getActiveNotificationsSnapshot(): List<ActiveNotificationItem> {
             val service = serviceRef?.get() ?: return emptyList()
             return try {
                 service.activeNotifications
                     ?.filter {
                         it.packageName != service.packageName &&
-                            (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0
+                            (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0 &&
+                            !suppressedWidgetKeys.contains(it.key)
                     }
                     ?.mapNotNull { sbn ->
                         val extras = sbn.notification?.extras ?: return@mapNotNull null
@@ -83,6 +88,25 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                             else -> text
                         }
                         if (title.isEmpty() && fullText.isEmpty()) return@mapNotNull null
+
+                        val subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
+                        val category = sbn.notification.category
+                        val channelId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            sbn.notification.channelId
+                        } else null
+
+                        if (NotificationRuleManager.shouldHideInWidget(
+                                packageName = sbn.packageName,
+                                title = title,
+                                text = fullText,
+                                subText = subText,
+                                category = category,
+                                channelId = channelId
+                            )
+                        ) {
+                            return@mapNotNull null
+                        }
+
                         ActiveNotificationItem(
                             key = sbn.key,
                             packageName = sbn.packageName,
@@ -160,6 +184,28 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                 return@execute
             }
 
+            val subText = notificationExtras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.takeIf { it.isNotBlank() }
+            val category = safeSbn.notification.category?.takeIf { it.isNotBlank() }
+            val channelId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                safeSbn.notification.channelId?.takeIf { it.isNotBlank() }
+            } else null
+
+            if (NotificationRuleManager.shouldDropNotification(
+                    packageName = safeSbn.packageName,
+                    title = notificationData.title,
+                    text = notificationData.text,
+                    subText = subText,
+                    category = category,
+                    channelId = channelId,
+                    isRemoval = false
+                )
+            ) {
+                suppressedWidgetKeys.add(safeSbn.key)
+                ActiveNotiWidgetProvider.refreshAllWidgets(this)
+                return@execute
+            }
+            suppressedWidgetKeys.remove(safeSbn.key)
+
             val currentNotiData = LastNotiData(
                 notificationData.title,
                 notificationData.text,
@@ -201,11 +247,6 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             }
 
             val imagePath = NotificationImageUtils.extractAndSaveNotificationImage(this, safeSbn)
-            val subText = notificationExtras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.takeIf { it.isNotBlank() }
-            val category = safeSbn.notification.category?.takeIf { it.isNotBlank() }
-            val channelId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                safeSbn.notification.channelId?.takeIf { it.isNotBlank() }
-            } else null
 
             val notification = createNotification(
                 safeSbn.packageName,
@@ -240,6 +281,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         serviceRef = WeakReference(this)
+        sbn?.key?.let { suppressedWidgetKeys.remove(it) }
         ActiveNotiWidgetProvider.refreshAllWidgets(this)
         if (shouldIgnoreNotification(sbn)) {
             return
@@ -251,6 +293,24 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             val notificationExtras = safeSbn.notification?.extras ?: return@execute
 
             val notificationData = getNotificationFromExtras(notificationExtras)
+            val subText = notificationExtras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.takeIf { it.isNotBlank() }
+            val category = safeSbn.notification.category?.takeIf { it.isNotBlank() }
+            val channelId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                safeSbn.notification.channelId?.takeIf { it.isNotBlank() }
+            } else null
+
+            if (NotificationRuleManager.shouldDropNotification(
+                    packageName = safeSbn.packageName,
+                    title = notificationData.title,
+                    text = notificationData.text,
+                    subText = subText,
+                    category = category,
+                    channelId = channelId,
+                    isRemoval = true
+                )
+            ) {
+                return@execute
+            }
 
             val entity =
                 searchOneNot(

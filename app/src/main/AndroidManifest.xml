@@ -75,6 +75,10 @@
             android:exported="false"
             android:label="@string/blacklist" />
         <activity
+            android:name=".activities.adaptersactivity.FilterRulesActivity"
+            android:exported="false"
+            android:label="@string/filter_rules_title" />
+        <activity
             android:name=".activities.home.SearchActivity"
             android:exported="false"
             android:label="@string/advanced_search" />

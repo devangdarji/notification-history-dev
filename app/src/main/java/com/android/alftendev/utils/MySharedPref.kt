@@ -20,6 +20,7 @@ object MySharedPref {
     const val FLOOD_MAX_PER_WINDOW = "floodMaxPerWindow"
     const val THEME_COLOR = "themeColor"
     const val MAX_STORAGE_LIMIT_MB = "maxStorageLimitMb"
+    const val FILTER_RULES_JSON = "notificationFilterRules"
 
     fun getAutoBlacklistOn(): Boolean {
         return MyApplication.sharedPref.getBoolean(AUTO_BLACKLIST_ENABLED_STRING, true)
@@ -75,5 +76,13 @@ object MySharedPref {
 
     fun getMaxStorageLimitMb(): Int {
         return MyApplication.sharedPref.getString(MAX_STORAGE_LIMIT_MB, "0")?.toIntOrNull() ?: 0
+    }
+
+    fun getFilterRulesJson(): String {
+        return MyApplication.sharedPref.getString(FILTER_RULES_JSON, "") ?: ""
+    }
+
+    fun setFilterRulesJson(json: String) {
+        MyApplication.sharedPref.edit().putString(FILTER_RULES_JSON, json).apply()
     }
 }

@@ -25,6 +25,7 @@ import com.android.alftendev.MyApplication
 import com.android.alftendev.MyApplication.Companion.sharedPrefName
 import com.android.alftendev.R
 import com.android.alftendev.activities.adaptersactivity.BlackWhiteListActivity
+import com.android.alftendev.activities.adaptersactivity.FilterRulesActivity
 import com.android.alftendev.activities.adaptersactivity.IsChatActivity
 import com.android.alftendev.activities.otheractivity.ImportActivity
 import com.android.alftendev.utils.AppEventLog
@@ -432,6 +433,12 @@ class SettingsActivity : AppCompatActivity() {
             }
 
             val openBlacklist = findPreference<Preference>("open_blacklist")
+
+            val openFilterRules = findPreference<Preference>("open_filter_rules")
+            openFilterRules?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                startActivity(Intent(requireContext(), FilterRulesActivity::class.java))
+                true
+            }
 
             if (openBlacklist != null) {
                 if (MySharedPref.isDefaultModeBlacklistEnabled()) {
